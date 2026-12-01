@@ -241,8 +241,8 @@ async function enableSensors(){if(!window.isSecureContext){toast('GPS/Sensoren b
  catch(e){console.warn('GPS',e)}
 
  let op=Promise.resolve('granted'),mp=Promise.resolve('granted');
- try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')op=DeviceOrientationEvent.requestPermission()}catch(e){op=Promise.reject(e)}
- try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')mp=DeviceMotionEvent.requestPermission()}catch(e){mp=Promise.reject(e)}
+ try{if(!state.orientationListening&&typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')op=DeviceOrientationEvent.requestPermission()}catch(e){op=Promise.reject(e)}
+ try{if(!state.motionListening&&typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')mp=DeviceMotionEvent.requestPermission()}catch(e){mp=Promise.reject(e)}
  const results=await Promise.allSettled([op,mp]);
  if(!state.orientationListening&&results[0].status==='fulfilled'&&results[0].value==='granted'){
  state.orientationListening=true;
@@ -251,8 +251,8 @@ async function enableSensors(){if(!window.isSecureContext){toast('GPS/Sensoren b
  if(!state.motionListening&&results[1].status==='fulfilled'&&results[1].value==='granted'){
  state.motionListening=true;
  window.addEventListener('devicemotion',e=>{v12.onMotion(e);const a=e.acceleration||e.accelerationIncludingGravity;if(a&&[a.x,a.y,a.z].every(Number.isFinite)){const magnitude=Math.sqrt((a.x||0)**2+(a.y||0)**2+(a.z||0)**2);state.accel=magnitude/9.80665;state.motion=true;state.sensorTrace.push(Math.min(1,Math.max(-1,(state.accel-(e.acceleration?0:1))*2)));if(state.sensorTrace.length>70)state.sensorTrace.shift()}else{state.accel=null;state.motion=false}requestLiveUpdate()},{passive:true})
- }else toast('Bewegungssensor nicht freigegeben','warn');
- state.sensorsGranted=true;updateHeader();toast('Sensorzugriff angefragt');
+ }else if(!state.motionListening)toast('Bewegungssensor nicht freigegeben','warn');
+ state.sensorsGranted=!!(state.orientationListening||state.motionListening);updateHeader();toast('Sensorzugriff angefragt');
 }
 function audio(){try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}catch{return null}}
 function beep(freq=680,duration=.1){if(state.quiet)return;const ac=audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(freq,ac.currentTime);g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.07,ac.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+duration);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+duration+.02)}

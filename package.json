@@ -1,9 +1,9 @@
 {
   "name": "field-ops",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "private": true,
   "scripts": {
-    "test": "node --test tests/core.test.cjs tests/sw.test.cjs",
+    "test": "node --test tests/core.test.cjs tests/sw.test.cjs tests/permissions.test.cjs",
     "test:browser": "node tests/browser.test.cjs",
     "test:sensors": "node tests/sensors.test.cjs"
   },
