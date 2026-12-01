@@ -1,9 +1,9 @@
 /* Bump VERSION whenever app assets change. Relative URLs support subfolder hosting. */
 'use strict';
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.2.0';
 const PREFIX = 'fieldops-shell-' + self.registration.scope;
 const CACHE = PREFIX + VERSION;
-const ASSETS = ['./index.html', './radar-sim.js', './manifest.webmanifest',
+const ASSETS = ['./index.html', './radar-sim.js', './tracking-core.js', './field-v12.js', './field-v12.css', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 const urlFor = path => new URL(path, self.registration.scope).href;
 self.addEventListener('install', event => {
@@ -30,3 +30,4 @@ self.addEventListener('fetch', event => {
     return (await cache.match(urlFor(isEntry ? './index.html' : asset))) || fetch(event.request);
   })());
 });
+
