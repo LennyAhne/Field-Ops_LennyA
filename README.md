@@ -1,4 +1,4 @@
-# FIELD OPS V1.2
+# FIELD OPS V1.2.1
 
 Statische Outdoor-PWA: https://lennyahne.github.io/Field-Ops_LennyA/
 
@@ -24,7 +24,7 @@ Wetter: Open-Meteo Best Match, regionale Modellwerte mit je nach Modell untersch
 
 Die V1-Datenbank `fieldops-se2-v1` (Version 1) und vorhandene Karten, Missionen, Medien, Wegpunkte und Einstellungen bleiben erhalten. Neue Touren liegen separat unter `tracking-v2`, Wetter unter `weather-v2`. Das bestehende JSON-Backupformat 1 bleibt kompatibel und enthält zusätzlich `trackingV2`. Alte Backups ohne dieses Feld bleiben importierbar. Regelmäßig außerhalb der App exportieren; Browserdaten können vom Betriebssystem gelöscht werden. Speicherfehler werden angezeigt, die Tour bleibt zum Export im Arbeitsspeicher.
 
-Die V1.1-Rückfallversion liegt auf `backup/v1.1.0-before-v1.2` (Commit `f5229665ace6eae93d17dd82fd64946850dc5fa5`). Der Service Worker `v1.2.0` lädt die vollständige Assetliste mit einem Installationsvorgang. Ein fehlgeschlagenes Asset verhindert die Aktivierung. Updates warten auf das Schließen bestehender App-Fenster, damit keine Versionen gemischt werden. Nach einem Update alle FIELD-OPS-Fenster und die installierte PWA schließen und erneut öffnen.
+Die V1.1-Rückfallversion liegt auf `backup/v1.1.0-before-v1.2` (Commit `f5229665ace6eae93d17dd82fd64946850dc5fa5`). Der Service Worker `v1.2.1` lädt die vollständige Assetliste mit einem Installationsvorgang. Ein fehlgeschlagenes Asset verhindert die Aktivierung. Updates warten auf das Schließen bestehender App-Fenster, damit keine Versionen gemischt werden. Nach einem Update alle FIELD-OPS-Fenster und die installierte PWA schließen und erneut öffnen.
 
 ## Entwicklung und Tests
 
@@ -42,3 +42,7 @@ npm run test:browser
 ```
 
 Alternativer installierter Chromium-Kanal über `FIELD_OPS_BROWSER=chrome`. Die Tests öffnen einen lokalen Testserver und ein isoliertes Browserprofil; GPS, Mikrofonverweigerung und Wetterantworten werden ausdrücklich simuliert. Sie prüfen Touren, Export, alte Datenbankinhalte, Missions-Checkliste, Kartenbedienung, Wetterfreigabe/Widerruf, Fünf-Minuten-Timer, Windkonvention, Haltegesten, Dimmung, Rotation sowie Offline-Neuladen. Es erfolgt keine externe Wetteranfrage im Test.
+
+## V1.2.1: flüssige Sensor Matrix
+
+HEADING, Himmelsrichtung, Neigung und Beschleunigung werden beim nächsten sichtbaren Animationsframe nach einem Sensorereignis aktualisiert, unabhängig von GPS und dem 700-ms-Statustimer. GPS aktualisiert nur betroffene Textfelder; die DATA-Seite und ihr Diagramm werden dabei nicht neu aufgebaut. Der zusätzliche Test `npm run test:sensors` prüft Richtungswechsel einschließlich 359°/0°, Beschleunigung ohne Statustimer sowie unveränderte Seitenelemente bei GPS-Updates. Die tatsächlich verfügbare Sensorfrequenz hängt weiterhin vom Gerät und Browser ab.
