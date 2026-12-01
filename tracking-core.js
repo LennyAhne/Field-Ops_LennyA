@@ -2,6 +2,12 @@
 (function(root,factory){const api=factory();if(typeof module==='object')module.exports=api;else root.FieldTracking=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
 const finite=Number.isFinite,rad=Math.PI/180;
+const degrees=v=>finite(v)?((v%360)+360)%360:null;
+// Device heading is referenced to the natural portrait top. Display rotation
+// adds the screen orientation compensation and our optional clockwise CSS turn.
+function displayHeading(heading,screenAngle=0,appAngle=0){return finite(heading)?degrees(heading+screenAngle+appAngle):null;}
+function relativeWind(from,heading){return finite(from)&&finite(heading)?degrees(from-heading):null;}
+function windSide(relative){return finite(relative)?['VORN','VORN RECHTS','RECHTS','HINTEN RECHTS','HINTEN','HINTEN LINKS','LINKS','VORN LINKS'][Math.round(degrees(relative)/45)%8]:'—';}
 function distance(a,b){const x=Math.sin((b.lat-a.lat)*rad/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((b.lon-a.lon)*rad/2)**2;return 6371000*2*Math.atan2(Math.sqrt(x),Math.sqrt(Math.max(0,1-x)));}
 function bearing(a,b){const d=(b.lon-a.lon)*rad;return (Math.atan2(Math.sin(d)*Math.cos(b.lat*rad),Math.cos(a.lat*rad)*Math.sin(b.lat*rad)-Math.sin(a.lat*rad)*Math.cos(b.lat*rad)*Math.cos(d))/rad+360)%360;}
 function createTour(at=Date.now(),stride=.75){return {version:2,id:String(at),name:'TOUR '+new Date(at).toLocaleString('de-DE'),startedAt:at,endedAt:null,status:'running',stride,autoPause:true,points:[],distance:0,moving:0,rest:0,unknown:0,maxSpeed:null,ascent:0,descent:0,high:null,low:null,altAnchor:null,segment:0,last:null,currentSpeed:null,verticalSpeed:null,slope:null,activity:'UNAVAILABLE',rejected:0,peakG:null};}
@@ -53,5 +59,5 @@ function sunTimes(g,date=new Date()){
 const xml=s=>String(s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
 function gpx(t){let last=null;const lines=[];for(const p of t.points){if(p.segment!==last){if(last!==null)lines.push('</trkseg>');lines.push('<trkseg>');last=p.segment;}lines.push(`<trkpt lat="${p.lat}" lon="${p.lon}">${finite(p.alt)?`<ele>${p.alt}</ele>`:''}<time>${new Date(p.at).toISOString()}</time></trkpt>`);}if(last!==null)lines.push('</trkseg>');return `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="FIELD OPS V1.2" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${xml(t.name)}</name>${lines.join('')}</trk></gpx>`;}
 function csv(t){return 'time,latitude,longitude,altitude_m,speed_m_s,accuracy_m,segment\r\n'+t.points.map(p=>[new Date(p.at).toISOString(),p.lat,p.lon,p.alt??'',p.speed??'',p.accuracy,p.segment].join(',')).join('\r\n');}
-return {distance,bearing,createTour,gap,pause,resume,addFix,summary,beaufort,weatherURL,sunTimes,gpx,csv};
+return {distance,bearing,createTour,gap,pause,resume,addFix,summary,beaufort,weatherURL,sunTimes,gpx,csv,degrees,displayHeading,relativeWind,windSide};
 });

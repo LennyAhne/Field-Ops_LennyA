@@ -1,6 +1,6 @@
 /* Bump VERSION whenever app assets change. Relative URLs support subfolder hosting. */
 'use strict';
-const VERSION = 'v1.2.2';
+const VERSION = 'v1.2.3';
 const PREFIX = 'fieldops-shell-' + self.registration.scope;
 const CACHE = PREFIX + VERSION;
 const ASSETS = ['./index.html', './radar-sim.js', './tracking-core.js', './field-v12.js', './field-v12.css', './manifest.webmanifest',

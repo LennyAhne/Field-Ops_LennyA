@@ -1,4 +1,4 @@
-# FIELD OPS V1.2.2
+# FIELD OPS V1.2.3
 
 Statische Outdoor-PWA: https://lennyahne.github.io/Field-Ops_LennyA/
 
@@ -16,7 +16,7 @@ Statische Outdoor-PWA: https://lennyahne.github.io/Field-Ops_LennyA/
 
 GPS-Punkte mit mehr als 50 m horizontaler Unsicherheit sowie unplausible Sprünge werden verworfen. Höhenwerte werden nur bei verfügbarer vertikaler Unsicherheit bis 30 m verwendet. Auf-/Abstieg verwendet einen 3-m-Filter. GPS-Streuung und Gelände können trotzdem erhebliche Fehler erzeugen. Lücken über 30 Sekunden, manuelle Pausen und App-Wechsel werden nicht mit einer erfundenen Route verbunden. „—“ bedeutet nicht verfügbar. Gyro: Geräteachsen X/Y/Z in °/s; Beschleunigung: m/s² ohne Gravitation, Peak g inklusive Gravitation. Sonnenauf-/untergang wird lokal angenähert; Anzeige in der Gerätezeitzone, ohne lokalen Horizont/Gelände.
 
-Wetter: Open-Meteo Best Match, regionale Modellwerte mit je nach Modell unterschiedlicher Kilometer-Auflösung, keine punktgenaue Windmessung. Wind in 10 m Höhe. Norden bleibt oben; der Kompasspunkt markiert meteorologisch **VON**. Sichtweite stammt, wenn verfügbar, aus dem letzten stündlichen Modellwert und erhält eine eigene Zeitangabe. Quelle/Lizenz: [Open-Meteo](https://open-meteo.com/), CC BY 4.0; [API-Dokumentation](https://open-meteo.com/en/docs).
+Wetter: Open-Meteo Best Match, regionale Modellwerte mit je nach Modell unterschiedlicher Kilometer-Auflösung, keine punktgenaue Windmessung. Wind in 10 m Höhe. Mit gültigem Gerätekompass bleibt die Blickrichtung (Oberkante der Anzeige) oben. Der Windpfeil kommt aus der meteorologischen **VON**-Richtung und zeigt zur Mitte. Ohne gültigen Kompass gilt ausdrücklich Norden oben. Handy möglichst flach halten; magnetischer und geografischer Norden können abweichen. Sichtweite stammt, wenn verfügbar, aus dem letzten stündlichen Modellwert und erhält eine eigene Zeitangabe. Quelle/Lizenz: [Open-Meteo](https://open-meteo.com/), CC BY 4.0; [API-Dokumentation](https://open-meteo.com/en/docs).
 
 **iOS:** Hintergrund-GPS und Messungen bei gesperrtem Bildschirm sind im Browser nicht zuverlässig verfügbar. App offen halten. Physisches iPhone SE, Safari/iOS, reale Sensorpräzision, Akkuverbrauch und längere Feldtouren müssen am Gerät geprüft werden. Automatisierte Chromium-Tests mit simulierten Eingaben ersetzen diese Prüfung nicht. Ohne GPS-Fix, Sensorfreigabe oder unterstützte API werden keine Werte erfunden.
 
@@ -24,7 +24,7 @@ Wetter: Open-Meteo Best Match, regionale Modellwerte mit je nach Modell untersch
 
 Die V1-Datenbank `fieldops-se2-v1` (Version 1) und vorhandene Karten, Missionen, Medien, Wegpunkte und Einstellungen bleiben erhalten. Neue Touren liegen separat unter `tracking-v2`, Wetter unter `weather-v2`. Das bestehende JSON-Backupformat 1 bleibt kompatibel und enthält zusätzlich `trackingV2`. Alte Backups ohne dieses Feld bleiben importierbar. Regelmäßig außerhalb der App exportieren; Browserdaten können vom Betriebssystem gelöscht werden. Speicherfehler werden angezeigt, die Tour bleibt zum Export im Arbeitsspeicher.
 
-Die V1.1-Rückfallversion liegt auf `backup/v1.1.0-before-v1.2` (Commit `f5229665ace6eae93d17dd82fd64946850dc5fa5`). Der Service Worker `v1.2.2` lädt die vollständige Assetliste mit einem Installationsvorgang. Ein fehlgeschlagenes Asset verhindert die Aktivierung. Updates warten auf das Schließen bestehender App-Fenster, damit keine Versionen gemischt werden. Nach einem Update alle FIELD-OPS-Fenster und die installierte PWA schließen und erneut öffnen.
+Die V1.1-Rückfallversion liegt auf `backup/v1.1.0-before-v1.2` (Commit `f5229665ace6eae93d17dd82fd64946850dc5fa5`). Der Service Worker `v1.2.3` lädt die vollständige Assetliste mit einem Installationsvorgang. Ein fehlgeschlagenes Asset verhindert die Aktivierung. Updates warten auf das Schließen bestehender App-Fenster, damit keine Versionen gemischt werden. Nach einem Update alle FIELD-OPS-Fenster und die installierte PWA schließen und erneut öffnen.
 
 ## Entwicklung und Tests
 
@@ -50,3 +50,7 @@ HEADING, Himmelsrichtung, Neigung und Beschleunigung werden beim nächsten sicht
 ## V1.2.2: Sensorfreigaben
 
 Erneutes Aktivieren bereits freigegebener Sensoren erzeugt keine falsche Verweigerungsmeldung und keine erneute Berechtigungsabfrage. Tatsächlich verweigerte oder fehlgeschlagene Freigaben werden weiterhin gemeldet und können durch erneutes Aktivieren angefragt werden. Fünf Regressionstests decken wiederholte Aktivierung, teilweise und vollständige Verweigerung, Fehler und unsichere Kontexte ab.
+
+## V1.2.3: Wind relativ zur Blickrichtung
+
+Der Windkompass folgt freigegebenen, nordbezogenen Sensorwerten im nächsten Bildschirmframe. Himmelsrichtungen drehen sich entgegen der Blickrichtung; ein Pfeil zeigt vom Windursprung zur Mitte. Die feste Markierung zeigt nach vorn. Physische Bildschirmdrehung und internes App-Querformat werden berücksichtigt. Veraltete Signale (über drei Sekunden), relative Sensorwinkel ohne Nordbezug oder ungültige Kalibrierung führen zur beschrifteten Nordansicht. Ein eigener Knopf aktiviert den Kompass ohne die Wetterseite zu verlassen. Geräte-/Feldtests bleiben erforderlich.
