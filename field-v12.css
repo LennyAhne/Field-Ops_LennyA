@@ -39,3 +39,39 @@ body.app-rotated .boot-screen{flex-direction:row}
 body.app-rotated .tracking-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:450px){body:not(.app-rotated) .chart-grid{grid-template-columns:1fr}body:not(.app-rotated) .environment-top{flex-direction:column}.tracking-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @supports not (height:100dvh){body.app-rotated .app-shell{width:100vh}}
+/* V1.3: larger primary values, compact controls, optional tour details. */
+.tracking-primary .value{font-size:clamp(17px,3vw,23px);line-height:1.15;letter-spacing:-.03em}
+.tracking-primary .small-metric{min-height:64px;padding:8px 10px}
+.tracking-controls{gap:5px}.tracking-controls .btn{min-height:32px}
+.tracking-details{border:1px solid var(--line);border-radius:4px;padding:6px 8px;margin-top:6px}
+.tracking-details summary{cursor:pointer;color:var(--accent);font:700 9px/1.5 monospace;letter-spacing:.07em;padding:3px 0}
+.tracking-note{line-height:1.6;margin:8px 0}.waypoint-field{margin:8px 0}
+.gps-quality{font:700 10px/1.4 monospace;margin:5px 0}
+[data-quality="good"],.quality-good{color:var(--good)!important}
+[data-quality="fair"],.quality-fair{color:var(--warn)!important}
+[data-quality="poor"],.quality-poor{color:var(--red)!important}
+[data-quality="missing"],.quality-missing{color:var(--muted)!important}
+.data-v13{overflow:auto;align-items:start;grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr)}
+.data-v13 .data-left,.data-v13 .data-right{min-width:0}
+.data-v13 .coordinates-block{flex:0 0 auto;padding:8px 10px}
+.data-v13 .coord-lines{margin-top:5px}.data-v13 .coord-lines .big{font-size:clamp(12px,2.4vw,19px)}
+.data-v13 .data-metrics .small-metric{min-height:57px;padding:7px}
+.data-v13 .sensor-block{flex:0 0 auto;padding:7px 9px}
+.data-v13 .sensor-numbers{margin:5px 0 4px}
+.data-v13 .sensor-numbers strong{font-size:17px}
+.motion-analysis{padding:7px 9px;min-width:0}
+.motion-toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin:6px 0}
+.motion-toolbar .seg .btn{border:0;min-height:28px;padding:5px 7px;font-size:8px}
+.motion-toolbar .button-grid{gap:4px}.motion-toolbar .button-grid .btn{min-height:28px;padding:5px 7px;font-size:8px}
+.motion-toolbar [aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+.motion-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:5px}
+.motion-values .small-metric{padding:6px;border-color:var(--line);min-height:58px}
+.motion-values .value{font-size:clamp(17px,3vw,24px);line-height:1.1;white-space:nowrap;letter-spacing:-.05em}
+.motion-values .micro{font-size:7px;letter-spacing:0}
+.motion-chart{height:64px;margin-top:3px}.motion-grid{fill:none;stroke:var(--line);stroke-width:1}
+#motionChart .chart-empty{min-height:64px}.is-frozen{border-color:var(--warn)}.is-frozen #motionStatus{color:var(--warn)}
+.motion-analysis>.micro{line-height:1.5}
+@media(min-width:700px){.tracking-primary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:450px){body:not(.app-rotated) .data-v13{display:flex;flex-direction:column}body:not(.app-rotated) .data-v13>.data-left,body:not(.app-rotated) .data-v13>.data-right{width:100%;flex-shrink:0}body:not(.app-rotated) .data-v13 .data-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.data-v13 .data-metrics .value{font-size:15px}}
+body.app-rotated .tracking-primary{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.app-rotated .data-v13{grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr)}

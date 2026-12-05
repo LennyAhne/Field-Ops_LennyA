@@ -1,11 +1,12 @@
 {
   "name": "field-ops",
-  "version": "1.2.3",
+  "version": "1.3.0",
   "private": true,
   "scripts": {
-    "test": "node --test tests/core.test.cjs tests/sw.test.cjs tests/permissions.test.cjs",
+    "test": "node --test tests/core.test.cjs tests/motion.test.cjs tests/sw.test.cjs tests/permissions.test.cjs",
     "test:browser": "node tests/browser.test.cjs",
-    "test:sensors": "node tests/sensors.test.cjs"
+    "test:sensors": "node tests/sensors.test.cjs",
+    "test:v13": "node tests/v13.test.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"

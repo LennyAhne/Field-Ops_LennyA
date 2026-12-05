@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'..');let browser,server;
 (async()=>{
  server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+(req.url==='/'?'/index.html':req.url.split('?')[0]));if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return;}try{res.setHeader('Content-Type',file.endsWith('.html')?'text/html':file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'application/octet-stream');res.end(fs.readFileSync(file));}catch{res.writeHead(404).end();}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
- browser=await pw.chromium.launch({channel:process.env.FIELD_OPS_BROWSER||'msedge',headless:true});const context=await browser.newContext({viewport:{width:667,height:375}}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ browser=await pw.chromium.launch({...(process.env.FIELD_OPS_EXECUTABLE?{executablePath:process.env.FIELD_OPS_EXECUTABLE}:{channel:process.env.FIELD_OPS_BROWSER||'msedge'}),headless:true});const context=await browser.newContext({viewport:{width:667,height:375}}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{Object.defineProperty(navigator,'geolocation',{value:{watchPosition(fn){window.testFix=fn;return 0;}}}); // Disable the old 700ms fallback: only actual events can satisfy this test.
  for(const name of ['deviceorientation','devicemotion'])window.addEventListener(name,e=>{if(e.isTrusted)e.stopImmediatePropagation()},true); // Isolate scripted fixtures from this desktop's absent physical sensors.
  const interval=window.setInterval;window.setInterval=(fn,ms,...args)=>ms===700?0:interval(fn,ms,...args);

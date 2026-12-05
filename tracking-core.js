@@ -1,4 +1,4 @@
-/* FIELD OPS V1.2: deterministic, dependency-free outdoor calculations. */
+/* FIELD OPS V1.3: deterministic, dependency-free outdoor calculations. */
 (function(root,factory){const api=factory();if(typeof module==='object')module.exports=api;else root.FieldTracking=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
 const finite=Number.isFinite,rad=Math.PI/180;
@@ -10,6 +10,17 @@ function relativeWind(from,heading){return finite(from)&&finite(heading)?degrees
 function windSide(relative){return finite(relative)?['VORN','VORN RECHTS','RECHTS','HINTEN RECHTS','HINTEN','HINTEN LINKS','LINKS','VORN LINKS'][Math.round(degrees(relative)/45)%8]:'—';}
 function distance(a,b){const x=Math.sin((b.lat-a.lat)*rad/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((b.lon-a.lon)*rad/2)**2;return 6371000*2*Math.atan2(Math.sqrt(x),Math.sqrt(Math.max(0,1-x)));}
 function bearing(a,b){const d=(b.lon-a.lon)*rad;return (Math.atan2(Math.sin(d)*Math.cos(b.lat*rad),Math.cos(a.lat*rad)*Math.sin(b.lat*rad)-Math.sin(a.lat*rad)*Math.cos(b.lat*rad)*Math.cos(d))/rad+360)%360;}
+function gpsQuality(g,now=Date.now()){
+ if(!g||!finite(g.lat)||Math.abs(g.lat)>90||!finite(g.lon)||Math.abs(g.lon)>180||!finite(g.timestamp)||now-g.timestamp>=15000||g.timestamp-now>5000||!finite(g.accuracy)||g.accuracy<0)return {level:'missing',label:'NO FRESH FIX'};
+ return {level:g.accuracy<=10?'good':g.accuracy<=25?'fair':'poor',label:`±${Math.round(g.accuracy)} m · ${g.accuracy<=10?'GUT':g.accuracy<=25?'MITTEL':'UNGENAU'}`};
+}
+function waypointETA(g,wp,tour,now=Date.now()){
+ if(gpsQuality(g,now).level==='missing'||g.accuracy>50||!wp||!finite(wp.lat)||Math.abs(wp.lat)>90||!finite(wp.lon)||Math.abs(wp.lon)>180)return null;
+ const average=tour?.status==='running'&&tour.moving>0?tour.distance/tour.moving:null;
+ const speed=finite(average)&&average>=.5&&average<=60?average:finite(g.speed)&&g.speed>=.5&&g.speed<=60?g.speed:5/3.6;
+ const source=speed===average?'tour':speed===g.speed?'gps':'assumed';
+ return {seconds:distance(g,wp)/speed,speed,source};
+}
 function createTour(at=Date.now(),stride=.75){return {version:2,id:String(at),name:'TOUR '+new Date(at).toLocaleString('de-DE'),startedAt:at,endedAt:null,status:'running',stride,autoPause:true,points:[],distance:0,moving:0,rest:0,unknown:0,maxSpeed:null,ascent:0,descent:0,high:null,low:null,altAnchor:null,segment:0,last:null,currentSpeed:null,verticalSpeed:null,slope:null,activity:'UNAVAILABLE',rejected:0,peakG:null};}
 function gap(t){t.last=null;t.altAnchor=null;t.currentSpeed=null;t.verticalSpeed=null;t.slope=null;t.activity='UNAVAILABLE';t.segment++;}
 function pause(t){if(t.status==='running'){t.status='paused';gap(t);}}
@@ -57,7 +68,7 @@ function sunTimes(g,date=new Date()){
  return {rise:event(true),set:event(false)};
 }
 const xml=s=>String(s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
-function gpx(t){let last=null;const lines=[];for(const p of t.points){if(p.segment!==last){if(last!==null)lines.push('</trkseg>');lines.push('<trkseg>');last=p.segment;}lines.push(`<trkpt lat="${p.lat}" lon="${p.lon}">${finite(p.alt)?`<ele>${p.alt}</ele>`:''}<time>${new Date(p.at).toISOString()}</time></trkpt>`);}if(last!==null)lines.push('</trkseg>');return `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="FIELD OPS V1.2" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${xml(t.name)}</name>${lines.join('')}</trk></gpx>`;}
+function gpx(t){let last=null;const lines=[];for(const p of t.points){if(p.segment!==last){if(last!==null)lines.push('</trkseg>');lines.push('<trkseg>');last=p.segment;}lines.push(`<trkpt lat="${p.lat}" lon="${p.lon}">${finite(p.alt)?`<ele>${p.alt}</ele>`:''}<time>${new Date(p.at).toISOString()}</time></trkpt>`);}if(last!==null)lines.push('</trkseg>');return `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="FIELD OPS V1.3" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${xml(t.name)}</name>${lines.join('')}</trk></gpx>`;}
 function csv(t){return 'time,latitude,longitude,altitude_m,speed_m_s,accuracy_m,segment\r\n'+t.points.map(p=>[new Date(p.at).toISOString(),p.lat,p.lon,p.alt??'',p.speed??'',p.accuracy,p.segment].join(',')).join('\r\n');}
-return {distance,bearing,createTour,gap,pause,resume,addFix,summary,beaufort,weatherURL,sunTimes,gpx,csv,degrees,displayHeading,relativeWind,windSide};
+return {distance,bearing,createTour,gap,pause,resume,addFix,summary,beaufort,weatherURL,sunTimes,gpx,csv,degrees,displayHeading,relativeWind,windSide,gpsQuality,waypointETA};
 });
