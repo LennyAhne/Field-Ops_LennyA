@@ -22,5 +22,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm test
       - run: npm run test:browser
-      - run: npm run test:sensors
-      - run: npm run test:v13
+      - if: ${{ !cancelled() }}
+        run: npm run test:sensors
+      - if: ${{ !cancelled() }}
+        run: npm run test:v13
